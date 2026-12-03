@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LotteryAdPro — Lottery Result &amp; Advertisement Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2257'/%3E%3Cpath d='M12 44V22l11 10 9-18 9 18 11-10v22z' fill='%23f2b630'/%3E%3Crect x='11' y='44' width='42' height='7' rx='2' fill='%23c99a35'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0a6"/><stop offset=".55" stop-color="#f2b630"/><stop offset="1" stop-color="#b5760d"/>
+    </linearGradient>
+    <symbol id="crownIcon" viewBox="0 0 120 92">
+      <path d="M14 70V32l16 16 7-22 11 22 12-34 12 34 11-22 7 22 16-16v38z" fill="url(#crownGold)" stroke="#8a5d10" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="11" y="70" width="98" height="13" rx="4" fill="url(#crownGold)" stroke="#8a5d10" stroke-width="2"/>
+      <circle cx="14" cy="29" r="6" fill="url(#crownGold)" stroke="#8a5d10" stroke-width="1.5"/>
+      <circle cx="37" cy="22" r="6" fill="url(#crownGold)" stroke="#8a5d10" stroke-width="1.5"/>
+      <circle cx="60" cy="9" r="7" fill="url(#crownGold)" stroke="#8a5d10" stroke-width="1.5"/>
+      <circle cx="83" cy="22" r="6" fill="url(#crownGold)" stroke="#8a5d10" stroke-width="1.5"/>
+      <circle cx="106" cy="29" r="6" fill="url(#crownGold)" stroke="#8a5d10" stroke-width="1.5"/>
+      <circle cx="60" cy="56" r="6" fill="#d7263d" stroke="#7d0b21" stroke-width="1.5"/>
+      <circle cx="38" cy="60" r="4.5" fill="#1f9d6b" stroke="#0a5a3c" stroke-width="1.2"/>
+      <circle cx="82" cy="60" r="4.5" fill="#2a63d4" stroke="#12347d" stroke-width="1.2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="crown" viewBox="0 0 120 92" role="img" aria-label="LotteryAdPro crown"><use href="#crownIcon"/></svg>
+    <div class="brand-text">
+      <h1 class="wordmark" aria-label="LotteryAdPro"><span class="wm-lot">LotteryAd</span><span class="wm-pro">Pro</span></h1>
+      <p class="tagline">Your Counter. Your Brand. Your Advertisement.</p>
+    </div>
+  </div>
+  <div class="top-right hidden" id="topRight">
+    <span class="chip-status" id="deviceInfo">Activated</span>
+    <button type="button" class="btn ghost small" id="deactivateBtn">Deactivate This Browser</button>
+  </div>
+</header>
+
+<div id="errorBanner" class="banner error hidden" role="alert"></div>
+<div id="warnBanner" class="banner warn hidden" role="status"></div>
+
+<!-- ============ Activation ============ -->
+<section id="activationScreen" class="card activation hidden">
+  <h2>Welcome to LotteryAdPro · Device Activation</h2>
+  <p class="hint">এই Browser-এ প্রথমবার ব্যবহারের জন্য Secret Activation Key লিখুন। একবার Activate করলে বারবার চাইবে না।</p>
+  <label for="activationInput">Secret Activation Key</label>
+  <input id="activationInput" type="text" autocomplete="off" spellcheck="false" placeholder="GLC-XXXX-XXXX-XXXX-XXXX">
+  <div class="row">
+    <button type="button" class="btn primary" id="activateBtn">Activate This Browser</button>
+  </div>
+  <p id="activationMsg" class="status" role="status"></p>
+  <p class="notice">এটি সহজ Local Activation: Browser-এর Local Storage-এ একটি Device ID থাকে। এটি MAC Address Lock বা শক্তিশালী Anti-copy License নয়।</p>
+</section>
+
+<!-- ============ Main App ============ -->
+<main id="app" class="hidden">
+<div class="layout">
+<div class="work">
+
+  <!-- Welcome / gate (শুধু প্রথমবার, তথ্য সংরক্ষণের আগে) -->
+  <section class="card" id="profileGate">
+    <h2>Welcome! আগে আপনার কাউন্টারের তথ্য দিন</h2>
+    <p class="hint">ডানদিকের <b>Account details</b> বাক্সে আপনার কাউন্টারের নাম, Emblem-এর অক্ষর, ফোন নম্বর ও ঠিকানা লিখে <b>Save</b> চাপুন। তারপর এখানে কাজের ধাপগুলো দেখা যাবে।</p>
+    <p class="hint">এই তথ্য থেকেই আপনার নিজের বিজ্ঞাপনের Prompt তৈরি হবে। তথ্য পরে যেকোনো সময় বদলাতে পারবেন।</p>
+  </section>
+
+  <div id="workArea">
+
+  <section class="card" id="step1">
+    <h2><span class="step">1</span>Lottery Result PDF Upload</h2>
+    <label for="pdfFile">Select the original Lottery Result PDF</label>
+    <input id="pdfFile" type="file" accept="application/pdf,.pdf">
+    <div id="pdfInfo" class="infobox hidden"></div>
+    <div id="pageRow" class="hidden">
+      <label for="pageNo">Page to modify (PDF-এ একাধিক পৃষ্ঠা থাকলে কোনটিতে Ad বসবে)</label>
+      <input id="pageNo" type="number" min="1" step="1" value="1">
+    </div>
+    <p class="hint">আপনার Original PDF কখনো বদলানো হয় না। নতুন PDF আলাদা নামে (<b>..._UPDATED.pdf</b>) Download হবে।</p>
+  </section>
+
+  <section class="card" id="step2">
+    <h2><span class="step">2</span>Advertisement Mode</h2>
+    <div class="grid two">
+      <label class="radio"><input type="radio" name="mode" value="normal" checked>
+        <span><b>Normal — Full Advertisement</b><small>পুরো জায়গায় একটি বড় Ad (<span data-dim="full"></span>)</small></span></label>
+      <label class="radio"><input type="radio" name="mode" value="special">
+        <span><b>Special Prize — Half Ad + Winner Card(s)</b><small>বাঁয়ে Half Ad (<span data-dim="half"></span>), ডানে Winner Panel</small></span></label>
+    </div>
+  </section>
+
+  <section class="card" id="step3">
+    <h2><span class="step">3</span>Daily AI Design Prompt (Gemini / ChatGPT)</h2>
+    <div class="grid two">
+      <label class="radio"><input type="radio" name="tool" value="gemini" checked>
+        <span><b>Gemini</b><small>Gemini Pro দিয়ে ছবি বানালে এটি বাছুন</small></span></label>
+      <label class="radio"><input type="radio" name="tool" value="chatgpt">
+        <span><b>ChatGPT</b><small>ChatGPT-তে ছবি তৈরি চালু থাকলে</small></span></label>
+    </div>
+    <p class="hint" id="promptHelp"></p>
+    <p class="hint">এই Prompt-এ আপনার কাউন্টারের নাম, ফোন, ঠিকানা ও Gold Emblem (আপনার Emblem-এর অক্ষর দিয়ে) নিজে তৈরি করতে বলা আছে। কোনো Logo বা Reference Image Upload করতে হবে না।</p>
+    <label for="promptText">Selected Mode Prompt</label>
+    <textarea id="promptText" readonly spellcheck="false"></textarea>
+    <div class="row">
+      <button type="button" class="btn secondary" id="copyPrompt">Copy Selected Prompt</button>
+      <button type="button" class="btn primary" id="openTool">Copy Prompt &amp; Open Gemini</button>
+    </div>
+    <p id="copyMsg" class="status" role="status"></p>
+    <p class="hint">Copy না হলে পুরো Prompt আপনা-আপনি Select হবে — তখন <b>Ctrl + C</b> চাপুন, তারপর <b>Ctrl + V</b> দিয়ে Paste করুন। তৈরি ছবি Download করে নিচের ধাপে Upload করুন।</p>
+    <p class="hint" id="geminiTip">💡 Gemini-তে ছবির কোণে ✦ চিহ্ন (Watermark) আসলে: Gemini → Settings → <b>Media watermark</b> Off করুন (শুধু নতুন ছবিতে কাজ করবে; আগের Download-করা ছবিতে থাকবে)। অ্যাপ ছবিটি এলাকার মাপে নিজেই টেনে বসাবে, তাই Gemini ঠিক মাপ না দিলেও সমস্যা নেই।</p>
+  </section>
+
+  <section class="card" id="step4">
+    <h2><span class="step">4</span>Upload Advertisement Image</h2>
+    <div id="fullAdBox">
+      <label for="fullAd">Full Advertisement (<span data-dim="full"></span>, PNG) — <code data-adfile="FULL_ADVERTISEMENT.png">COUNTER_FULL_ADVERTISEMENT.png</code></label>
+      <input id="fullAd" type="file" accept="image/png,image/jpeg,image/webp">
+      <div id="fullAdInfo" class="infobox hidden"></div>
+    </div>
+    <div id="halfAdBox" class="hidden">
+      <label for="halfAd">Half Advertisement (<span data-dim="half"></span>, PNG) — <code data-adfile="HALF_WIDTH_ADVERTISEMENT.png">COUNTER_HALF_WIDTH_ADVERTISEMENT.png</code></label>
+      <input id="halfAd" type="file" accept="image/png,image/jpeg,image/webp">
+      <div id="halfAdInfo" class="infobox hidden"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="keepProportion"> অনুপাত ঠিক রাখুন (ছবি টানা হবে না; পাশে ফাঁক থাকতে পারে)</label>
+    <p class="hint">ডিফল্টে ছবি Ad-এর জায়গা পুরো ভরাট করে টেনে বসে — Lottery Result-এ মানুষের মুখ নেই, তাই সামান্য টানলে সমস্যা হয় না।</p>
+  </section>
+
+  <section class="card hidden" id="step5">
+    <h2><span class="step">5</span>Special Prize Information</h2>
+    <label for="prizeCount">Number of Prizes Today</label>
+    <select id="prizeCount">
+      <option value="1">1 Prize</option>
+      <option value="2">2 Prizes</option>
+      <option value="3">3 Prizes</option>
+    </select>
+    <div id="prizeFields"></div>
+    <p class="hint">Prize Amount = প্রতি Sem-এর Base Prize। <b>Total Winning Amount = Base Prize × Ticket Sem</b> (যেমন ₹10,000.00 × 10 = ₹1,00,000.00)।</p>
+  </section>
+
+  <section class="card" id="step6">
+    <h2><span class="step">6</span>Replacement Area (PDF-এ Ad-এর জায়গা)</h2>
+    <p class="hint">PDF Upload করলেই অ্যাপ পৃষ্ঠা দেখে পুরোনো Ad-এর জায়গা <b>নিজে মেপে</b> নেয় (নিচে ও দুই পাশের ফ্রেম, ওপরের ফাঁক দেখে)। কোম্পানি পৃষ্ঠার মাপ বদলালেও কাজ করবে। সাধারণত নিচের মান বদলানোর দরকার নেই।</p>
+    <label class="check"><input type="checkbox" id="autoDetect" checked> PDF Upload হলে Ad-এর জায়গা নিজে মাপো (Auto-detect)</label>
+    <p id="detectMsg" class="status" role="status"></p>
+    <div class="grid four">
+      <div><label for="xPos">Left (%)</label><input id="xPos" type="number" step="0.01" min="0" max="100"></div>
+      <div><label for="yPos">Top (%)</label><input id="yPos" type="number" step="0.01" min="0" max="100"></div>
+      <div><label for="wPos">Width (%)</label><input id="wPos" type="number" step="0.01" min="1" max="100"></div>
+      <div><label for="hPos">Height (%)</label><input id="hPos" type="number" step="0.01" min="1" max="100"></div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn secondary" id="redetect">Re-detect from PDF</button>
+      <button type="button" class="btn secondary" id="saveArea">Save these settings</button>
+      <button type="button" class="btn ghost" id="resetArea">Reset to calibrated values</button>
+    </div>
+    <p id="areaMsg" class="status" role="status"></p>
+    <div class="area-preview hidden" id="areaWrap">
+      <canvas id="areaCanvas" aria-label="PDF page preview"></canvas>
+      <div id="areaOverlay" class="area-overlay"><span>Advertisement area</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="step7">
+    <h2><span class="step">7</span>Preview &amp; Download</h2>
+    <div class="row">
+      <button type="button" class="btn secondary" id="makePreview">Generate Advertisement Preview</button>
+      <button type="button" class="btn success" id="makePdf">Generate &amp; Download New PDF</button>
+    </div>
+    <div class="progress-wrap hidden" id="progressWrap">
+      <progress id="progressBar" max="100" value="0"></progress>
+      <span id="progressLabel"></span>
+    </div>
+    <p id="workStatus" class="status" role="status">Ready.</p>
+
+    <h3 class="sub">Final advertisement (<span data-dim="full"></span>)</h3>
+    <canvas id="previewCanvas" width="2339" height="872"></canvas>
+
+    <div id="beforeAfter" class="compare hidden">
+      <figure><figcaption>Original PDF (unchanged)</figcaption><canvas id="beforeCanvas"></canvas></figure>
+      <figure><figcaption>Updated PDF</figcaption><canvas id="afterCanvas"></canvas></figure>
+    </div>
+    <p id="downloadRow" class="hidden"><a id="downloadLink" class="btn primary small" href="#" download>Download again</a></p>
+  </section>
+
+  </div><!-- /workArea -->
+
+  <footer>All PDF and image processing happens inside this browser. Your files are not uploaded to any server.<br>
+    Needs internet only for: opening Gemini / ChatGPT and loading this page the first time.<br>
+    <span class="ver">LotteryAdPro · Version <span id="appVer"></span></span></footer>
+</div><!-- /work -->
+
+<aside class="account" id="accountPanel" aria-label="Account details">
+  <div class="card account-card">
+    <div class="acc-head">
+      <h2 class="acc-title">Account details</h2>
+      <button type="button" class="btn ghost small acc-edit hidden" id="pfEdit">✎ Edit</button>
+    </div>
+
+    <div id="accountView" class="hidden">
+      <div class="acc-id">
+        <div class="emblem-badge" id="viewEmblem">GLC</div>
+        <div>
+          <div class="acc-name" id="viewName">—</div>
+          <div class="acc-sub" id="viewSub"></div>
+        </div>
+      </div>
+      <dl class="acc-list">
+        <dt>WhatsApp</dt><dd id="viewWhatsapp">—</dd>
+        <dt>Contact</dt><dd id="viewContact">—</dd>
+        <dt>Address</dt><dd id="viewAddress">—</dd>
+      </dl>
+      <div class="plan-chip" id="planChip">
+        <b>Free beta access</b>
+        <span>সব ফিচার এখন বিনামূল্যে।</span>
+      </div>
+    </div>
+
+    <form id="accountForm" class="hidden" novalidate autocomplete="off">
+      <label for="pfMain">Counter name (main line)</label>
+      <input id="pfMain" type="text" maxlength="28" placeholder="GOOD LUCK">
+      <div class="field-err" id="pfMainErr"></div>
+
+      <label for="pfSub">Second line (optional)</label>
+      <input id="pfSub" type="text" maxlength="28" placeholder="LOTTERY AGENCY">
+      <div class="field-err" id="pfSubErr"></div>
+
+      <label for="pfEmblem">Emblem letters (2–4)</label>
+      <input id="pfEmblem" type="text" maxlength="4" placeholder="GLC" style="text-transform:uppercase">
+      <div class="field-err" id="pfEmblemErr"></div>
+
+      <label for="pfWhatsapp">WhatsApp / booking number</label>
+      <input id="pfWhatsapp" type="text" inputmode="numeric" maxlength="16" placeholder="9635658964">
+      <div class="field-err" id="pfWhatsappErr"></div>
+
+      <label for="pfContact">Contact number (optional)</label>
+      <input id="pfContact" type="text" inputmode="numeric" maxlength="16" placeholder="6295850472">
+      <div class="field-err" id="pfContactErr"></div>
+
+      <label for="pfAddress">Address</label>
+      <textarea id="pfAddress" maxlength="140" rows="3" class="small-area" placeholder="Village/Town, Post Office, District, PIN"></textarea>
+      <div class="field-err" id="pfAddressErr"></div>
+
+      <div class="row">
+        <button type="submit" class="btn primary" id="pfSave">Save details</button>
+        <button type="button" class="btn secondary hidden" id="pfCancel">Cancel</button>
+      </div>
+      <p id="pfMsg" class="status" role="status"></p>
+    </form>
+  </div>
+</aside>
+</div><!-- /layout -->
+</main>
+
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/prompts.js"></script>
+<script src="js/activation.js"></script>
+<script src="js/prizes.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/pdf-engine.js"></script>
+<script src="js/detect.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
