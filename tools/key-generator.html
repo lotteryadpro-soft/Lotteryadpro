@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LotteryAdPro — Activation Key Generator (Admin only)</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 16px;color:#1d2a45}
+  h1{color:#0b2257;font-size:22px} button{padding:10px 18px;border-radius:9px;border:2px solid #c99a35;background:#0b2257;color:#fff;font-weight:700;cursor:pointer}
+  pre{background:#f4f6fb;border:1px solid #d5dcec;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-all}
+  .warn{background:#fff8e6;border:1px solid #f0d899;padding:10px 12px;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Activation Key Generator (শুধু Admin-এর জন্য)</h1>
+<p class="warn">⚠ এই পেজটি শুধু নিজের কম্পিউটারে (ফাইল ডাবল-ক্লিক করে) খুলুন। <b>তৈরি Key (GLC-XXXX-...) কোথাও Public করবেন না, GitHub-এও না।</b> শুধু নিচের "config.js-এ বসানোর লাইন" অংশটি <code>js/config.js</code>-এ বসাবেন।</p>
+<button id="gen">নতুন Key তৈরি করুন</button>
+<h3>১. আপনার নতুন Activation Key (গোপন রাখুন, ব্যবহারকারীকে দিন)</h3>
+<pre id="key">—</pre>
+<h3>২. js/config.js-এ বসানোর লাইন (<code>activation</code> অংশে salt ও keyHash বদলান)</h3>
+<pre id="cfg">—</pre>
+<p>নতুন Key চালু করলে আগের সব Browser-এর Activation আপনা-আপনি বাতিল হয়ে যাবে (আবার নতুন Key লাগবে)।</p>
+<script src="../js/utils.js"></script>
+<script>
+  const alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 0/O, 1/I ছাড়া
+  function rnd(n){ const a=new Uint32Array(n); crypto.getRandomValues(a); return a; }
+  function group(){ return Array.from(rnd(4), v => alpha[v % alpha.length]).join(""); }
+  document.getElementById("gen").addEventListener("click", () => {
+    const key = "GLC-" + [group(),group(),group(),group()].join("-");
+    const salt = Array.from(rnd(2), v => v.toString(16).padStart(8,"0")).join("");
+    const hash = GLC.Utils.sha256(salt + ":" + key);
+    document.getElementById("key").textContent = key;
+    document.getElementById("cfg").textContent = 'salt: "' + salt + '",\nkeyHash: "' + hash + '",';
+  });
+</script>
+</body>
+</html>
