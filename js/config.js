@@ -7,7 +7,7 @@
 window.GLC = window.GLC || {};
 
 window.GLC.CONFIG = Object.freeze({
-  appVersion: "1.2.0",
+  appVersion: "1.2.2",
 
   /* ---- অ্যাপের পরিচয় ---- */
   product: Object.freeze({
