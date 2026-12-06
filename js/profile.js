@@ -45,10 +45,10 @@
       address: clean(i.address)
     };
     const e = {};
-    if (v.main.length < LIMITS.main[0] || v.main.length > LIMITS.main[1]) e.main = "কাউন্টারের নাম " + LIMITS.main[0] + "–" + LIMITS.main[1] + " অক্ষরের মধ্যে লিখুন (যেমন GOOD LUCK)।";
+    if (v.main.length < LIMITS.main[0] || v.main.length > LIMITS.main[1]) e.main = "কাউন্টারের নাম " + LIMITS.main[0] + "–" + LIMITS.main[1] + " অক্ষরের মধ্যে লিখুন (যেমন SUNRISE)।";
     if (v.sub.length > LIMITS.sub[1]) e.sub = "নামের নিচের লাইন সর্বোচ্চ " + LIMITS.sub[1] + " অক্ষর।";
     if (v.emblem.length < LIMITS.emblem[0] || v.emblem.length > LIMITS.emblem[1]) e.emblem = "Emblem-এ " + LIMITS.emblem[0] + "–" + LIMITS.emblem[1] + "টি অক্ষর/সংখ্যা লিখুন (যেমন GLC)।";
-    if (!/^[6-9]\d{9}$/.test(v.whatsapp)) e.whatsapp = "১০ অঙ্কের সঠিক মোবাইল নম্বর লিখুন (যেমন 9635658964)।";
+    if (!/^[6-9]\d{9}$/.test(v.whatsapp)) e.whatsapp = "১০ অঙ্কের সঠিক মোবাইল নম্বর লিখুন (যেমন 98xxxxxxxx)।";
     if (v.contact && !/^\d{8,12}$/.test(v.contact)) e.contact = "নম্বরটি ৮–১২ অঙ্কের হতে হবে। না থাকলে ফাঁকা রাখুন।";
     if (v.contact && v.contact === v.whatsapp) e.contact = "WhatsApp নম্বরের মতো একই নম্বর আবার দেবেন না। একটিই থাকলে এটি ফাঁকা রাখুন।";
     if (v.address.length < LIMITS.address[0] || v.address.length > LIMITS.address[1]) e.address = "ঠিকানা " + LIMITS.address[0] + "–" + LIMITS.address[1] + " অক্ষরের মধ্যে লিখুন।";
