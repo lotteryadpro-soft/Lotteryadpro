@@ -1,0 +1,22 @@
+# ঐচ্ছিক: Free Supabase Project যাতে ১ সপ্তাহ কাজ না থাকায় "Pause" না হয়, তার জন্য প্রতি ৩ দিনে একটি ছোট অনুরোধ পাঠায়।
+# (সম্পূর্ণ নিশ্চয়তা নয় — Supabase নিজের নিয়ম বদলাতে পারে। ব্যবহারকারীরা নিয়মিত Login করলে এটি দরকারই নেই।)
+#
+# কীভাবে বসাবেন (GitHub ওয়েবসাইটে):
+#   Repository → Add file → Create new file → নামের ঘরে লিখুন:  .github/workflows/keepalive.yml
+#   এই ফাইলের পুরো লেখা Paste করুন (নিচের দুটি জায়গায় নিজের মান বসিয়ে) → Commit changes।
+#   তারপর Actions ট্যাবে গিয়ে একবার "Run workflow" চেপে দেখুন সবুজ ✓ আসে কি না।
+#   এখানে শুধু Publishable key বসবে (সাধারণ, প্রকাশ্য key) — Secret key নয়।
+name: keep-supabase-awake
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Touch Supabase API
+        run: |
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" \
+            "https://YOUR-PROJECT.supabase.co/rest/v1/profiles?select=user_id&limit=1" \
+            -H "apikey: YOUR_SB_PUBLISHABLE_KEY" || true
