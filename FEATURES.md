@@ -1,4 +1,4 @@
-# FEATURES.md — বাস্তবায়িত Feature-এর তালিকা (v1.2.2)
+# FEATURES.md — বাস্তবায়িত Feature-এর তালিকা (v1.3.0)
 
 ভবিষ্যতে কোড বদলানোর সময় এই তালিকা মিলিয়ে দেখুন, যাতে আগের কোনো Feature হারিয়ে না যায়।
 (Claude-কে নতুন কাজ দেওয়ার সময় এই ফাইল ও সব `js/` ফাইল একসঙ্গে দিন।)
@@ -102,4 +102,29 @@ PDF তৈরি (এলাকার বাইরে এক পিক্সে�
 - [x] আগের "ফাঁকা সারির ব্যান্ড" পদ্ধতি ও অনুপাত-পদ্ধতি এখন ব্যাকআপ হিসেবে আছে
 - [x] নিচের সীমা = নীল বারের ঠিক আগের কালো রেখার শুরু (আগের মতোই); নতুন PDF-এ বার ও নিচের অংশ এক পিক্সেলও বদলায় না (Test)
 - [x] নতুন Test: আসল PDF-এর Screenshot থেকে বানানো নমুনা (`real_like`) — ওপর, নিচ, 4th Prize এলাকা, বার সব অক্ষত
+
+## v1.3.0 — নিজের লোগো + Google Login + ১৫ দিনের Trial (Phase 2)
+### নিজের লোগো
+- [x] Account details-এ "Own logo (optional)": PNG/JPG/WebP (≤৪ MB) → Browser-এই ছোট করে (সর্বোচ্চ ৪০০px, PNG) সংরক্ষণ; Preview, Remove, Cancel-এ বাতিল
+- [x] লোগো থাকলে Prompt (Normal/Special, Gemini/ChatGPT সবকটি) AI-কে বলে "সংযুক্ত লোগো হুবহু বসাও, নতুন Emblem বানিও না"; Step 3-এ লোগো-টিপ ও "লোগো-ফাইল Download" বোতাম (ব্যবহারকারী Gemini/ChatGPT-তে Attach করবেন)
+- [x] লোগো না থাকলে আগের মতো AI সোনালি Emblem বানায়
+### Google Login ও Trial (Supabase; `js/cloud.js`, `supabase/schema.sql`)
+- [x] config.js-এ `supabaseUrl`/`supabasePublishableKey` ফাঁকা থাকলে Cloud বন্ধ — অ্যাপ হুবহু আগের মতো (Activation Key)
+- [x] চালু হলে: Session নেই → "Continue with Google" পর্দা (Google পাতায় সবসময় Account বাছাই); PKCE flow
+- [x] নতুন ব্যবহারকারী → সার্ভারে নিজে ১৫ দিনের Trial (সার্ভারের ঘড়ি)। SQL ফাংশন `app_access()` অবস্থা বলে: trial / active / expired / blocked
+- [x] Account চিপ: "Free trial · N days left" (≤৩ দিনে হলুদ সতর্কতা), "Subscribed ✓ — তারিখ পর্যন্ত"
+- [x] মেয়াদ শেষ → Subscribe পর্দা: ₹69/মাস, WhatsApp 79089 84063-এ তৈরি-করা বার্তা (email সহ), "পেমেন্ট করেছি — আবার যাচাই করুন"
+- [x] Blocked অ্যাকাউন্টের বার্তা; ইন্টারনেট/সার্ভার ত্রুটির আলাদা পর্দা ও "আবার চেষ্টা"
+- [x] ইন্টারনেট না থাকলে শেষ ৭২ ঘণ্টার মধ্যে যাচাই-করা Trial/Active অবস্থায় চলে (offline চিহ্ন)
+- [x] PDF তৈরির ঠিক আগে মেয়াদ আবার যাচাই (অ্যাপ খুলে রেখে মেয়াদ পার করলে আটকায়)
+- [x] কাউন্টারের তথ্য ও লোগো সার্ভারে (profiles, শুধু নিজের সারি); Login-এ সার্ভারের তথ্য অগ্রাধিকার; সার্ভারে না থাকলে এই Browser-এর তথ্য উঠে যায়; Save-এ সার্ভারে সিঙ্ক + অবস্থা-বার্তা
+- [x] Sign out: এই কম্পিউটার থেকে প্রোফাইল ও লোগো মোছে (সার্ভারে নিরাপদ)
+- [x] পুরোনো Key-Activated ডিভাইস Login ছাড়াই আগের মতো চলে; Login পর্দা থেকে "Activation Key আছে?" লিঙ্ক
+- [x] ডাটাবেস নিরাপত্তা (RLS): ব্যবহারকারী নিজের profile ছাড়া কিছু দেখে না; subscriptions ও payments বদলানো যায় না; ভুল ফোন/লোগো ধরন আটকায়
+- [x] মালিকের SQL: `supabase/admin_queries.sql` (মেয়াদ যোগ, Trial বাড়ানো, Block, শিগগিরই-শেষ তালিকা, মাসের আয়)
+- [x] গাইড: `SETUP_SUPABASE_BN.md`; ঐচ্ছিক `supabase/keepalive.yml`
+- [x] সব জায়গায় Help: WhatsApp 79089 84063; মূল্য ₹69/মাস (config.js `cloud.priceMonthly`)
+- [x] Tests: `test_v13.py` (৫১), `test_schema.py` (২৫, আসল PostgreSQL ১৬-এ)
+### এখনও হয়নি (পরের ধাপ)
+- [ ] Razorpay অটোমেটিক পেমেন্ট (Phase 3); Terms/Privacy পাতা; অ্যাডমিন পাতা; Trial-অপব্যবহার রোধ (ডিভাইস/ফোন সীমা)
 

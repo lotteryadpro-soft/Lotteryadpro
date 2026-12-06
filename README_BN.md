@@ -2,7 +2,7 @@
 
 *Your Counter. Your Brand. Your Advertisement.*
 
-যেকোনো লটারি কাউন্টারের নিজের নামে বিজ্ঞাপন বসানোর ব্রাউজার-ভিত্তিক অ্যাপ (সংস্করণ ১.২.০)। Result PDF-এ পুরোনো Ad-এর জায়গায় নতুন Advertisement (এবং Special Prize-এর দিনে Winner Panel) বসিয়ে নতুন PDF বানায়।
+যেকোনো লটারি কাউন্টারের নিজের নামে বিজ্ঞাপন বসানোর ব্রাউজার-ভিত্তিক অ্যাপ (সংস্করণ ১.৩.০)। Result PDF-এ পুরোনো Ad-এর জায়গায় নতুন Advertisement (এবং Special Prize-এর দিনে Winner Panel) বসিয়ে নতুন PDF বানায়।
 
 ---
 
@@ -12,7 +12,8 @@
 index.html             ← অ্যাপের মূল পেজ
 css/style.css          ← চেহারা (রং, বোতাম)
 js/config.js           ← অ্যাপের নাম, Ad ও Area-র মাপ, Activation-এর ছাপ (কাউন্টারের নাম/ফোন এখানে নেই)
-js/profile.js          ← (নতুন v1.2) কাউন্টারের তথ্য (Account details): যাচাই ও সংরক্ষণ
+js/profile.js          ← কাউন্টারের তথ্য (Account details) ও নিজের লোগো: যাচাই ও সংরক্ষণ
+js/cloud.js            ← (নতুন v1.3) Google Login, ১৫ দিনের Trial, Subscription ও সার্ভারে তথ্য (Supabase)
 js/prompts.js          ← Gemini ও ChatGPT-র জন্য Prompt (Full ও Half)
 js/detect.js           ← (নতুন v1.1) PDF দেখে পুরোনো Ad-এর জায়গা নিজে মাপে
 js/activation.js       ← Activation
@@ -22,7 +23,11 @@ js/panel.js            ← Winner Panel আঁকা
 js/pdf-engine.js       ← PDF পড়া ও নতুন PDF তৈরি
 js/app.js              ← সবকিছু জুড়ে চালু করে
 js/utils.js            ← ছোট সাহায্যকারী ফাংশন
-lib/                   ← pdf-lib ও PDF.js লাইব্রেরি (বাইরের সার্ভার লাগে না)
+lib/                   ← pdf-lib, PDF.js ও supabase-js লাইব্রেরি (বাইরের CDN লাগে না)
+supabase/schema.sql    ← (নতুন v1.3) Supabase-এ চালানোর ডাটাবেস Script
+supabase/admin_queries.sql ← (নতুন v1.3) আপনার দৈনন্দিন কাজের SQL (মেয়াদ যোগ ইত্যাদি)
+supabase/keepalive.yml ← (ঐচ্ছিক) Free Supabase-কে ঘুমিয়ে পড়া থেকে বাঁচানো
+SETUP_SUPABASE_BN.md   ← (নতুন v1.3) Google Login ও Trial চালু করার ধাপে-ধাপে গাইড
 fonts/                 ← বাংলা ও ইংরেজি ফন্ট
 tools/key-generator.html ← নতুন Activation Key বানানোর টুল (শুধু আপনার কম্পিউটারে)
 FEATURES.md            ← Feature-এর তালিকা (ভবিষ্যতে কিছু হারিয়ে যাচ্ছে কি না দেখতে)
@@ -81,13 +86,15 @@ Key আপনাকে Chat-এ আলাদাভাবে দেওয়া �
 1. GitHub-এ লগইন করে ওপরে ডানে **+ → New repository**।
 2. **Repository name:** `glc-result-manager` · **Public** বেছে নিন · **Create repository**।
 3. নতুন Repository-র পেজে **"uploading an existing file"** লিংকে ক্লিক করুন।
-4. ZIP-টি আগে নিজের কম্পিউটারে **Extract** করুন। Extract করা ফোল্ডারের **ভেতরের সব ফাইল ও ফোল্ডার** (index.html, css, js, lib, fonts, tools, README_BN.md, FEATURES.md) একসঙ্গে সিলেক্ট করে GitHub-এর পেজে টেনে এনে ছাড়ুন (Drag & Drop)।
+4. ZIP-টি আগে নিজের কম্পিউটারে **Extract** করুন। Extract করা ফোল্ডারের **ভেতরের সব ফাইল ও ফোল্ডার** (index.html, css, js, lib, fonts, tools, supabase, README_BN.md, SETUP_SUPABASE_BN.md, FEATURES.md) একসঙ্গে সিলেক্ট করে GitHub-এর পেজে টেনে এনে ছাড়ুন (Drag & Drop)।
    - ZIP ফাইলটি নিজে Upload করবেন না — ভেতরের ফাইলগুলো করুন।
    - সব Upload শেষ হওয়া পর্যন্ত অপেক্ষা করুন (`lib/` ফোল্ডারের ফাইল বড়, কিছুক্ষণ লাগবে)।
 5. নিচে **Commit changes** চাপুন।
 6. Repository-র পেজে `index.html`, `css`, `js`, `lib`, `fonts` সবই দেখা যাচ্ছে কি না মিলিয়ে নিন।
 
 > `tools/key-generator.html` Public GitHub-এ থাকলে সমস্যা নেই (এতে কোনো গোপন Key থাকে না)। চাইলে এটি Upload না-ও করতে পারেন।
+
+> **v1.3 নোট:** এই সংস্করণ Upload করলেও আগের মতোই চলবে। Google Login ও Trial চালু হবে শুধু `SETUP_SUPABASE_BN.md` অনুযায়ী `js/config.js`-এ Supabase-এর দুটি মান বসালে।
 
 ## ৫. GitHub Pages চালু করা
 

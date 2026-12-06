@@ -40,6 +40,7 @@
   <div class="top-right hidden" id="topRight">
     <span class="chip-status" id="deviceInfo">Activated</span>
     <button type="button" class="btn ghost small" id="deactivateBtn">Deactivate This Browser</button>
+    <button type="button" class="btn ghost small hidden" id="signOutBtn">Sign out</button>
   </div>
 </header>
 
@@ -56,7 +57,56 @@
     <button type="button" class="btn primary" id="activateBtn">Activate This Browser</button>
   </div>
   <p id="activationMsg" class="status" role="status"></p>
+  <p class="hint hidden" id="backToLoginP"><a href="#" id="backToLogin">← Google Login-এ ফিরে যান</a></p>
   <p class="notice">এটি সহজ Local Activation: Browser-এর Local Storage-এ একটি Device ID থাকে। এটি MAC Address Lock বা শক্তিশালী Anti-copy License নয়।</p>
+</section>
+
+
+<!-- ============ Loading ============ -->
+<section id="loadingScreen" class="card gate hidden" aria-live="polite">
+  <h2>লোড হচ্ছে…</h2>
+  <p class="hint">একটু অপেক্ষা করুন।</p>
+</section>
+
+<!-- ============ Login (Google) ============ -->
+<section id="loginScreen" class="card gate hidden">
+  <h2>Welcome to LotteryAdPro</h2>
+  <p class="lead">আপনার নিজের Lottery Counter-এর বিজ্ঞাপন Dear Lottery Result PDF-এ বসান — প্রথম <b>15 দিন বিনামূল্যে</b>, তারপর মাত্র <b>₹<span data-price></span> / মাস</b>।</p>
+  <div class="row">
+    <button type="button" class="btn primary big" id="googleBtn">Continue with Google</button>
+  </div>
+  <p id="loginMsg" class="status" role="status"></p>
+  <ul class="tick-list">
+    <li>কার্ড বা পেমেন্ট ছাড়াই Trial শুরু</li>
+    <li>আপনার কাউন্টারের নাম, ফোন, ঠিকানা ও লোগো একবার দিলেই হবে — যেকোনো কম্পিউটারে Login করলে ফিরে পাবেন</li>
+    <li>আপনার Result PDF ও তৈরি ছবি কখনো আমাদের সার্ভারে যায় না — সব আপনার কম্পিউটারেই হয়</li>
+  </ul>
+  <p class="notice">Login করলে আপনার Google email ও কাউন্টারের তথ্য (নাম, ফোন, ঠিকানা, লোগো) সংরক্ষিত হয়, যাতে Trial/Subscription ঠিকমতো চলে।</p>
+  <p class="hint"><a href="#" id="haveKeyLink">Activation Key আছে? (পুরোনো ব্যবহারকারী)</a> &nbsp;·&nbsp; Help: <a class="support-link" target="_blank" rel="noopener"></a></p>
+</section>
+
+<!-- ============ Trial শেষ / Subscribe ============ -->
+<section id="paywallScreen" class="card gate hidden">
+  <h2>আপনার Free Trial শেষ হয়েছে</h2>
+  <p class="lead">LotteryAdPro চালিয়ে যেতে মাসিক <b>₹<span data-price></span></b> দিয়ে Subscribe করুন। আপনার কাউন্টারের তথ্য ও লোগো সুরক্ষিত আছে — পেমেন্টের পরেই আবার সব চালু হবে।</p>
+  <p>Login করা email: <b id="payEmail"></b></p>
+  <div class="row">
+    <a class="btn primary" id="subscribeBtn" target="_blank" rel="noopener">WhatsApp-এ Subscribe করুন</a>
+    <button type="button" class="btn secondary" id="payRefreshBtn">পেমেন্ট করেছি — আবার যাচাই করুন</button>
+    <button type="button" class="btn ghost" id="payLogoutBtn">Sign out</button>
+  </div>
+  <p id="payMsg" class="status" role="status"></p>
+  <p class="hint">পেমেন্টের পর WhatsApp-এ জানালে সাধারণত অল্প সময়ের মধ্যেই আপনার অ্যাকাউন্ট চালু হয়ে যায়। Help: <a class="support-link" target="_blank" rel="noopener"></a></p>
+</section>
+
+<!-- ============ ইন্টারনেট/সার্ভার সমস্যা ============ -->
+<section id="errorScreen" class="card gate hidden">
+  <h2 id="errorTitle">সংযোগ করা যাচ্ছে না</h2>
+  <p class="lead" id="errorText"></p>
+  <div class="row">
+    <button type="button" class="btn primary" id="errorRetry">আবার চেষ্টা করুন</button>
+    <button type="button" class="btn ghost" id="errorLogout">Sign out</button>
+  </div>
 </section>
 
 <!-- ============ Main App ============ -->
@@ -104,7 +154,12 @@
         <span><b>ChatGPT</b><small>ChatGPT-তে ছবি তৈরি চালু থাকলে</small></span></label>
     </div>
     <p class="hint" id="promptHelp"></p>
-    <p class="hint">এই Prompt-এ আপনার কাউন্টারের নাম, ফোন, ঠিকানা ও Gold Emblem (আপনার Emblem-এর অক্ষর দিয়ে) নিজে তৈরি করতে বলা আছে। কোনো Logo বা Reference Image Upload করতে হবে না।</p>
+    <p class="hint" id="noLogoNote">এই Prompt-এ আপনার কাউন্টারের নাম, ফোন, ঠিকানা ও Gold Emblem (আপনার Emblem-এর অক্ষর দিয়ে) নিজে তৈরি করতে বলা আছে। কোনো Logo বা Reference Image Upload করতে হবে না।</p>
+    <div class="infobox logo-tip hidden" id="logoTip">
+      <b>🖼 আপনার নিজের লোগো ব্যবহার হবে।</b>
+      <span>নিচের Prompt Gemini/ChatGPT-তে Paste করার সময় <b>লোগো-ছবিটিও সাথে Attach করুন</b> (＋ বা 📎 চেপে Upload)। না করলে AI লোগো পাবে না।</span>
+      <a class="btn secondary small" id="dlLogo" download="LOGO.png">⬇ লোগো-ফাইল Download করুন</a>
+    </div>
     <label for="promptText">Selected Mode Prompt</label>
     <textarea id="promptText" readonly spellcheck="false"></textarea>
     <div class="row">
@@ -193,7 +248,7 @@
 
   <footer>All PDF and image processing happens inside this browser. Your files are not uploaded to any server.<br>
     Needs internet only for: opening Gemini / ChatGPT and loading this page the first time.<br>
-    <span class="ver">LotteryAdPro · Version <span id="appVer"></span></span></footer>
+    <span class="ver">LotteryAdPro · Version <span id="appVer"></span></span> <span class="ver">· Help: <a class="support-link" target="_blank" rel="noopener"></a></span></footer>
 </div><!-- /work -->
 
 <aside class="account" id="accountPanel" aria-label="Account details">
@@ -217,9 +272,11 @@
         <dt>Address</dt><dd id="viewAddress">—</dd>
       </dl>
       <div class="plan-chip" id="planChip">
-        <b>Free beta access</b>
-        <span>সব ফিচার এখন বিনামূল্যে।</span>
+        <b id="planTitle">Free beta access</b>
+        <span id="planText">সব ফিচার এখন বিনামূল্যে।</span>
       </div>
+      <p class="sync-note hidden" id="syncNote" role="status"></p>
+      <p class="acc-help">Help: <a class="support-link" target="_blank" rel="noopener"></a></p>
     </div>
 
     <form id="accountForm" class="hidden" novalidate autocomplete="off">
@@ -247,6 +304,17 @@
       <textarea id="pfAddress" maxlength="140" rows="3" class="small-area" placeholder="Village/Town, Post Office, District, PIN"></textarea>
       <div class="field-err" id="pfAddressErr"></div>
 
+      <label for="pfLogo">Own logo (optional)</label>
+      <div class="logo-field">
+        <div class="logo-prev" id="pfLogoPrev" aria-hidden="true"></div>
+        <div class="logo-ctl">
+          <input id="pfLogo" type="file" accept="image/png,image/jpeg,image/webp">
+          <button type="button" class="btn ghost small hidden" id="pfLogoRemove">Remove logo</button>
+        </div>
+      </div>
+      <div class="field-err" id="pfLogoErr"></div>
+      <p class="hint tiny">নিজের লোগো থাকলে এখানে দিন — AI সেটাই হুবহু বসাবে। না দিলে AI আপনার Emblem-এর অক্ষর দিয়ে সোনালি Emblem নিজে বানাবে।</p>
+
       <div class="row">
         <button type="submit" class="btn primary" id="pfSave">Save details</button>
         <button type="button" class="btn secondary hidden" id="pfCancel">Cancel</button>
@@ -260,11 +328,13 @@
 
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/pdf.min.js"></script>
+<script src="lib/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/profile.js"></script>
 <script src="js/prompts.js"></script>
 <script src="js/activation.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/prizes.js"></script>
 <script src="js/ads.js"></script>
 <script src="js/panel.js"></script>
