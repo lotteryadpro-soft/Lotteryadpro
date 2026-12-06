@@ -165,3 +165,39 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
   .account{position:static;order:-1}
   .topbar h1.wordmark{font-size:28px}
 }
+
+/* ======================= v1.3 — Login, Trial, Logo ======================= */
+.card.gate{max-width:620px;margin:44px auto}
+.gate .lead{font-size:15px;line-height:1.55;color:var(--ink);margin:0 0 14px}
+.btn.big{padding:14px 26px;font-size:16px;border-radius:12px}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.tick-list{list-style:none;margin:14px 0;padding:0;display:grid;gap:7px;font-size:13.5px;color:var(--ink)}
+.tick-list li{position:relative;padding-left:24px;line-height:1.45}
+.tick-list li::before{content:"✓";position:absolute;left:0;top:0;color:#0a8a55;font-weight:900}
+.gate a,.account a,.ver a{color:var(--navy2);font-weight:700}
+.hint.tiny{font-size:11.5px;margin:6px 0 0}
+
+/* Account: logo */
+.logo-field{display:flex;gap:12px;align-items:center}
+.logo-prev{flex:none;width:76px;height:76px;border:1px dashed #9aa7c4;border-radius:12px;background:
+  conic-gradient(#e9edf6 25%,#fff 0 50%,#e9edf6 0 75%,#fff 0) 0 0/14px 14px;display:grid;place-items:center;font-size:11px;color:var(--muted);overflow:hidden}
+.logo-prev img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logo-ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.logo-ctl input[type=file]{font-size:12px;max-width:190px}
+.emblem-badge.has-logo{background:#fff;padding:4px;overflow:hidden;width:68px;min-width:68px;max-width:68px;height:68px;border-radius:14px;border-width:2px;flex:none}
+.emblem-badge.has-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.acc-id > div:last-child{min-width:0}
+.logo-tip{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:10px 0}
+.logo-tip span{font-size:13px;line-height:1.5}
+
+/* Plan chip states, sync note, help */
+.plan-chip{background:#eef3ff;border-color:#c5d3f5;color:var(--navy)}
+.plan-chip.ok{background:#eaf7f0;border-color:#b6e0c9;color:#0a5a3c}
+.plan-chip.warn{background:#fff4dc;border-color:#f0cf80;color:#7a4a00}
+.sync-note{font-size:12px;margin:10px 0 0;color:var(--muted)}
+.sync-note.ok{color:#0a5a3c}
+.sync-note.bad{color:#a4161a}
+.acc-help{font-size:12px;margin:12px 0 0;color:var(--muted)}
+.top-right{gap:10px}
+#deviceInfo{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
