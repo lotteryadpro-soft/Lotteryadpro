@@ -1,5 +1,5 @@
 /* =====================================================================
-   profile.js — কাউন্টারের নিজস্ব তথ্য (Account details)  (v1.2)
+   profile.js — কাউন্টারের নিজস্ব তথ্য (Account details)  (v1.2 / লোগো v1.3)
    প্রতিটি ব্যবহারকারী নিজের কাউন্টারের নাম, Emblem-এর অক্ষর, ফোন নম্বর ও ঠিকানা দেয়।
    Prompt ও বিজ্ঞাপনে এই তথ্যই যায়। এই ধাপে তথ্য শুধু এই Browser-এ (Local Storage) থাকে;
    পরের ধাপে (Login চালু হলে) সার্ভারে সংরক্ষিত হবে।
@@ -91,6 +91,76 @@
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
   }
 
+
+  /* ---------------- নিজের লোগো (ঐচ্ছিক) — v1.3 ----------------
+     ফাইল নির্বাচন → Browser-এই ছোট করা (সর্বোচ্চ ৪০০px, PNG) → Local Storage-এ সংরক্ষণ।
+     Login থাকলে একই লোগো সার্ভারেও যায় (cloud.js)। ছবি কখনো কোনো Script বা HTML হিসেবে চালানো হয় না। */
+  const LOGO_KEY = "lap_logo_v1";
+  const LOGO_MAX_PX = 400;
+  const LOGO_MAX_FILE = 4 * 1024 * 1024;
+  const LOGO_MAX_CHARS = 350000; // সার্ভারের সীমার সাথে মেলে
+  let logoMemory = null;
+
+  function isLogoData(s) { return typeof s === "string" && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length <= LOGO_MAX_CHARS; }
+  function getLogo() {
+    let v = null;
+    try { v = localStorage.getItem(LOGO_KEY); } catch (e) { /* ignore */ }
+    v = v || logoMemory;
+    return isLogoData(v) ? v : null;
+  }
+  function hasLogo() { return !!getLogo(); }
+  /** সরাসরি Data URL বসান (সার্ভার থেকে আনার সময়)। অবৈধ হলে false */
+  function setLogoData(d) {
+    if (!isLogoData(d)) return false;
+    logoMemory = d;
+    try { localStorage.setItem(LOGO_KEY, d); } catch (e) { /* ignore */ }
+    return true;
+  }
+  function clearLogo() {
+    logoMemory = null;
+    try { localStorage.removeItem(LOGO_KEY); } catch (e) { /* ignore */ }
+  }
+  /** File → ছোট PNG Data URL। ফেরত Promise<{ok, dataUrl?, error?}> */
+  function logoFromFile(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve({ ok: false, error: "কোনো ফাইল বাছা হয়নি।" });
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return resolve({ ok: false, error: "শুধু PNG, JPG বা WebP ছবি দিন।" });
+      if (file.size > LOGO_MAX_FILE) return resolve({ ok: false, error: "ছবিটি ৪ MB-এর বেশি বড়। ছোট ছবি দিন।" });
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let w = img.naturalWidth, h = img.naturalHeight;
+          if (!w || !h) throw new Error("empty");
+          let scale = Math.min(1, LOGO_MAX_PX / Math.max(w, h));
+          let out = null;
+          for (let attempt = 0; attempt < 4 && !out; attempt++) {
+            const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+            const cv = document.createElement("canvas");
+            cv.width = cw; cv.height = ch;
+            cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+            const d = cv.toDataURL("image/png");
+            if (d.length <= LOGO_MAX_CHARS) out = d; else scale *= 0.75;
+          }
+          URL.revokeObjectURL(url);
+          if (!out) return resolve({ ok: false, error: "ছবিটি খুব জটিল/বড়। সাধারণ একটি লোগো-ছবি দিন।" });
+          resolve({ ok: true, dataUrl: out });
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          resolve({ ok: false, error: "ছবিটি পড়া যায়নি। অন্য ছবি দিন।" });
+        }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve({ ok: false, error: "ছবিটি পড়া যায়নি। অন্য ছবি দিন।" }); };
+      img.src = url;
+    });
+  }
+  /** Prompt-এ লোগোর ফাইলের নাম */
+  function logoFileName(p) {
+    const q = p || get();
+    const base = q ? forPrompt(q).fileBase : "LOGO";
+    return base + "_LOGO.png";
+  }
+
   /** Prompt-এর জন্য তৈরি রূপ */
   function forPrompt(p) {
     const q = p || get();
@@ -104,9 +174,11 @@
       whatsapp: q.whatsapp,
       contact: q.contact,
       address: q.address,
+      hasLogo: hasLogo(),
       fileBase: name.replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "ADVERTISEMENT"
     };
   }
 
-  GLC.Profile = { KEY, LIMITS, validate, get, save, clear, isComplete, forPrompt, initials };
+  GLC.Profile = { KEY, LIMITS, validate, get, save, clear, isComplete, forPrompt, initials,
+    getLogo, hasLogo, setLogoData, clearLogo, logoFromFile, logoFileName, isLogoData };
 })();

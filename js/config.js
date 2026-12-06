@@ -7,7 +7,7 @@
 window.GLC = window.GLC || {};
 
 window.GLC.CONFIG = Object.freeze({
-  appVersion: "1.2.2",
+  appVersion: "1.3.0",
 
   /* ---- অ্যাপের পরিচয় ---- */
   product: Object.freeze({
@@ -60,6 +60,20 @@ window.GLC.CONFIG = Object.freeze({
     keyHash: "cbf1231f768062ff5fceeee13bdcbd9a175a4305bf89a11b0b10eea1e9c93886",
     maxAttempts: 5,
     lockSeconds: 30
+  }),
+
+  /* ---- Cloud (Login + Trial + Subscription) — v1.3 ----
+     supabaseUrl ও supabasePublishableKey ফাঁকা থাকলে Cloud বন্ধ: অ্যাপ আগের মতো শুধু Activation Key দিয়ে চলে।
+     নিচের দুটি মান Supabase Dashboard থেকে নিয়ে বসান (SETUP_SUPABASE_BN.md দেখুন)।
+     Publishable key (sb_publishable_...) ব্রাউজারে থাকাই নিরাপদ — Secret key কখনো এখানে বসাবেন না। */
+  cloud: Object.freeze({
+    supabaseUrl: "",
+    supabasePublishableKey: "",
+    priceMonthly: 69,
+    supportWhatsApp: "917908984063",
+    supportDisplay: "79089 84063",
+    accessCacheKey: "lap_access_cache_v1",
+    offlineGraceHours: 72
   }),
 
   /* ---- ছবি তৈরির টুল ---- */

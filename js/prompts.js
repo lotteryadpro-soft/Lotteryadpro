@@ -1,7 +1,7 @@
 /* =====================================================================
    prompts.js — Gemini / ChatGPT-র জন্য সম্পূর্ণ Design Prompt (v1.2: কাউন্টারের প্রোফাইল-ভিত্তিক)
    - কাউন্টারের নাম, Emblem-এর অক্ষর, ফোন ও ঠিকানা Account details (profile.js) থেকে আসে; মাপ config.js থেকে
-   - Gold Emblem AI নিজে তৈরি করবে; কোনো Reference Image লাগবে না
+   - লোগো না থাকলে Gold Emblem AI নিজে তৈরি করবে (Reference Image লাগবে না); নিজের লোগো থাকলে সেটি Attach করে হুবহু বসাতে বলা হয় (v1.3)
    ===================================================================== */
 (function () {
   "use strict";
@@ -20,7 +20,28 @@
     return lines.join("\n");
   }
 
+  /* নিজের লোগো থাকলে: AI-কে নতুন লোগো বানাতে নয়, সংযুক্ত (Attach করা) ছবিটি হুবহু বসাতে বলা হয় */
+  function ownLogoBlock(a, variant) {
+    const full = variant === "full";
+    return `# 2. OFFICIAL BRAND IDENTITY – THE CLIENT'S OWN LOGO (ATTACHED IMAGE)
+
+The user has ATTACHED the official logo of ${a.name} as an image file together with this message.
+
+Use that attached logo EXACTLY as it is. Do NOT redraw, recreate, redesign, restyle, re-colour, crop, distort or simplify it. Do NOT replace it with a gold emblem, a crown, a clover, a flower or any other symbol.
+
+### How to place the attached logo
+
+- ${full ? "Place the attached logo in the upper-left branding area." : "Place the attached logo in the upper branding section."}
+- Keep it clearly visible, sharp and large enough to recognise${full ? "" : ", but do not make it unnecessarily large"}.
+- Keep its original proportions (never stretch it) and leave a comfortable empty margin around it.
+- If the logo has a transparent or plain background, you may place it on a matching rich navy or gold panel or inside a subtle golden ring so that it stands out, but the logo itself must stay unchanged.
+- The rest of the advertisement (colours, gold accents, ribbons, light effects) should be chosen to match the colours of the attached logo so that everything looks like one professional brand.
+
+AGENCY NAME: ${a.name}`;
+  }
+
   function logoBlock(a, variant) {
+    if (a.hasLogo) return ownLogoBlock(a, variant);
     const full = variant === "full";
     return `# 2. OFFICIAL BRAND IDENTITY – ${a.emblem} GOLD EMBLEM LOGO
 
@@ -490,6 +511,27 @@ Generate the advertisement as an IMAGE (not text, not code, not a description). 
 `;
   }
 
+  /* নিজের লোগো থাকলে মূল Prompt-এর "Gold Emblem" সংক্রান্ত বাকি লাইনগুলো লোগো-নির্দেশে বদলায় */
+  function applyOwnLogo(text, a) {
+    const e = a.emblem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const rep = [
+      [new RegExp("WITH " + e + " GOLD EMBLEM LOGO", "g"), "WITH THE CLIENT'S OWN ATTACHED LOGO"],
+      [new RegExp("IMPORTANT: The " + e + " Gold Emblem is the ONLY logo of this advertisement\\.( Do not use a clover, flower or any other random symbol as the logo\\.)?", "g"), "IMPORTANT: The attached logo is the ONLY logo of this advertisement. Use it unchanged."],
+      [new RegExp(e + " Gold Emblem", "g"), "attached logo"],
+      [new RegExp(e + " emblem", "g"), "attached logo"],
+      [new RegExp("- Do not ask for an " + e + " reference image\\.", "g"), "- Do not ask for any other image. The logo is already attached."],
+      [new RegExp("- Do not change the " + e + " letters\\.", "g"), "- Do not change, redraw or re-colour the attached logo."],
+      [new RegExp(e + " letters are correct\\.", "g"), "The attached logo is used unchanged."],
+      [/Do not request any additional reference images\./g, "The only reference image is the attached logo; do not request any other images."],
+      [/DO NOT ASK THE USER TO UPLOAD A LOGO OR ANY OTHER REFERENCE IMAGE\./g, "THE LOGO IS ALREADY ATTACHED. DO NOT ASK THE USER FOR ANY OTHER IMAGE."],
+      [/2\. Golden Crown is present\./g, "2. The attached logo is clearly visible, sharp and not distorted."],
+      [/the gold emblem inside a safe area/g, "the attached logo inside a safe area"],
+      [/- Draw the gold emblem logo as clean and crisp; avoid making circles look oval\./g, "- Keep the attached logo crisp and in its original proportions; never stretch it."]
+    ];
+    rep.forEach((r) => { text = text.replace(r[0], r[1]); });
+    return text;
+  }
+
   /** mode: "normal" | "special"; tool: "gemini" | "chatgpt"; profile: Account details (না দিলে সংরক্ষিতটি) */
   function getPrompt(mode, tool, profile) {
     const a = GLC.Profile.forPrompt(profile || GLC.Profile.get());
@@ -497,6 +539,7 @@ Generate the advertisement as an IMAGE (not text, not code, not a description). 
     const cfg = GLC.CONFIG;
     let text = mode === "special" ? buildHalfPrompt(cfg, a) : buildFullPrompt(cfg, a);
     if (tool === "gemini") text = geminiNotes(mode) + text;
+    if (a.hasLogo) text = applyOwnLogo(text, a);
     if (!text || text.length < 500) throw new Error("Prompt তৈরি করা যায়নি।");
     return text;
   }
