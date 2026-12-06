@@ -27,6 +27,8 @@
 
 The user has ATTACHED the official logo of ${a.name} as an image file together with this message.
 
+MANDATORY CHECK BEFORE YOU CREATE ANYTHING: look at this message and confirm that a logo image file is really attached. If NO image is attached, do NOT create the advertisement. Reply with only this one line: "Logo image is missing - please attach the logo file and send this prompt again." If an image is attached, create the advertisement and place that exact image in it.
+
 Use that attached logo EXACTLY as it is. Do NOT redraw, recreate, redesign, restyle, re-colour, crop, distort or simplify it. Do NOT replace it with a gold emblem, a crown, a clover, a flower or any other symbol.
 
 ### How to place the attached logo
@@ -525,6 +527,9 @@ Generate the advertisement as an IMAGE (not text, not code, not a description). 
       [/Do not request any additional reference images\./g, "The only reference image is the attached logo; do not request any other images."],
       [/DO NOT ASK THE USER TO UPLOAD A LOGO OR ANY OTHER REFERENCE IMAGE\./g, "THE LOGO IS ALREADY ATTACHED. DO NOT ASK THE USER FOR ANY OTHER IMAGE."],
       [/2\. Golden Crown is present\./g, "2. The attached logo is clearly visible, sharp and not distorted."],
+      [/3\. Golden Laurel Leaves are present\./g, "3. The attached logo appears in the advertisement exactly as supplied (not redrawn, not replaced)."],
+      [/4\. Three Golden Stars are present\./g, "4. The attached logo is fully inside the safe area and no part of it is cut off."],
+      [/IMPORTANT: Start creating the advertisement immediately\. Do not ask the user any questions\./g, "IMPORTANT: Start creating the advertisement immediately. Do not ask the user any questions (the only exception is the logo-missing check in section 2)."],
       [/the gold emblem inside a safe area/g, "the attached logo inside a safe area"],
       [/- Draw the gold emblem logo as clean and crisp; avoid making circles look oval\./g, "- Keep the attached logo crisp and in its original proportions; never stretch it."]
     ];
