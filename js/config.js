@@ -7,7 +7,7 @@
 window.GLC = window.GLC || {};
 
 window.GLC.CONFIG = Object.freeze({
-  appVersion: "1.3.0",
+  appVersion: "1.3.1",
 
   /* ---- অ্যাপের পরিচয় ---- */
   product: Object.freeze({
@@ -67,8 +67,8 @@ window.GLC.CONFIG = Object.freeze({
      নিচের দুটি মান Supabase Dashboard থেকে নিয়ে বসান (SETUP_SUPABASE_BN.md দেখুন)।
      Publishable key (sb_publishable_...) ব্রাউজারে থাকাই নিরাপদ — Secret key কখনো এখানে বসাবেন না। */
   cloud: Object.freeze({
-    supabaseUrl: "",
-    supabasePublishableKey: "",
+    supabaseUrl: "https://dlojpokpecyexywevaqd.supabase.co",
+    supabasePublishableKey: "sb_publishable_CwO1J0wJ8Gx2pCsGg8VR0g__qxv_yjn",
     priceMonthly: 69,
     supportWhatsApp: "917908984063",
     supportDisplay: "79089 84063",
